@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <title>Privacy & Browser Permissions</title>
+  <title>Privacy &amp; Browser Permissions</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101827; color: #e8eef7; }
     * { box-sizing: border-box; }
@@ -18,6 +18,8 @@
     ul { padding-left: 1.25rem; margin-bottom: 0; }
     .notice { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid #72e0c1; background: #172235; }
     .notice p { margin: 0; }
+    .button { display: inline-block; margin-top: .5rem; padding: .8rem 1.1rem; border-radius: 10px; background: #72e0c1; color: #10221f; font-weight: 750; text-decoration: none; }
+    .button:focus-visible { outline: 3px solid #e8eef7; outline-offset: 3px; }
     footer { margin-top: 2rem; color: #8292a9; font-size: .9rem; }
   </style>
 </head>
@@ -26,6 +28,7 @@
     <span class="label">Privacy awareness</span>
     <h1>Your browser permissions are personal.</h1>
     <p>Websites may ask to use sensitive features such as your location, camera, or microphone. Only grant access when you trust the site and understand why it needs that permission.</p>
+    <p><a class="button" href="/app.html">Try the interactive privacy quiz</a></p>
     <section class="card" aria-labelledby="safer-heading">
       <h2 id="safer-heading">Stay safer online</h2>
       <ul>
