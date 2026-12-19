@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A private, interactive browser-permission safety quiz.">
+  <title>Privacy Lab | Permission Safety Quiz</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101827; color: #e8eef7; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 1.5rem 1rem 3rem; }
+    a { color: #72e0c1; }
+    .wrap { width: min(100%, 760px); margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 0 2rem; }
+    .brand { color: #e8eef7; font-weight: 750; text-decoration: none; letter-spacing: .02em; }
+    .back { font-size: .95rem; }
+    .eyebrow { color: #72e0c1; font-size: .78rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: .6rem 0 .75rem; font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1.05; letter-spacing: -.035em; }
+    .intro, .scenario, .explanation, .privacy-note { color: #b8c5d8; line-height: 1.7; }
+    .intro { max-width: 62ch; margin: 0 0 1.6rem; font-size: 1.05rem; }
+    .panel { padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid #2c3b50; border-radius: 20px; background: #172235; box-shadow: 0 18px 60px #080d1660; }
+    .progress-row { display: flex; align-items: center; gap: 1rem; color: #a9bad0; font-size: .9rem; }
+    .track { height: 7px; flex: 1; overflow: hidden; border-radius: 99px; background: #293951; }
+    .bar { width: 0; height: 100%; background: #72e0c1; transition: width .2s ease; }
+    h2 { margin: 1.6rem 0 .75rem; font-size: clamp(1.25rem, 4vw, 1.65rem); line-height: 1.3; }
+    .scenario { margin: 0 0 1.25rem; }
+    .choices { display: grid; gap: .75rem; }
+    .choice { width: 100%; padding: 1rem 1.1rem; border: 1px solid #40516a; border-radius: 12px; background: #1d2b40; color: #e8eef7; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+    .choice:hover:not(:disabled), .choice:focus-visible { border-color: #72e0c1; outline: 2px solid transparent; }
+    .choice:disabled { cursor: default; opacity: .8; }
+    .choice.correct { border-color: #72e0c1; background: #183c3a; opacity: 1; }
+    .choice.incorrect { border-color: #ed9b8c; background: #402b35; opacity: 1; }
+    .feedback { min-height: 1.7rem; margin: 1rem 0 0; color: #b8c5d8; line-height: 1.6; }
+    .actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1rem; }
+    .action { padding: .75rem 1.1rem; border: 0; border-radius: 10px; background: #72e0c1; color: #10221f; font: inherit; font-weight: 750; cursor: pointer; }
+    .action:focus-visible { outline: 3px solid #e8eef7; outline-offset: 3px; }
+    .action.secondary { border: 1px solid #40516a; background: transparent; color: #e8eef7; }
+    [hidden] { display: none !important; }
+    .result { text-align: center; }
+    .result h2 { margin-top: .5rem; }
+    .result .score { color: #72e0c1; font-size: 2.5rem; font-weight: 800; }
+    .privacy-note { margin: 1rem 0 0; font-size: .88rem; }
+    footer { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin-top: 1.5rem; color: #9aabc1; font-size: .9rem; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Privacy Lab</a>
+      <a class="back" href="/privacy-awareness.html">Safety guide</a>
+    </header>
+    <main>
+      <span class="eyebrow">Interactive privacy check</span>
+      <h1>Pause before you allow.</h1>
+      <p class="intro">Practice making safer choices when a site asks for access. These are fictional examples: this quiz never opens a permission prompt or accesses your device.</p>
+      <section class="panel" aria-labelledby="question-title">
+        <div class="progress-row"><span id="step-label">Question 1 of 4</span><div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="bar" id="progress-bar"></div></div></div>
+        <div id="quiz">
+          <h2 id="question-title" tabindex="-1"></h2>
+          <p class="scenario" id="scenario"></p>
+          <div class="choices" id="choices"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <div class="actions"><button class="action" id="next" type="button" hidden>Next question</button></div>
+        </div>
+        <div class="result" id="result" aria-live="polite" hidden>
+          <span class="eyebrow">Check complete</span>
+          <h2>Your safer-browsing score</h2>
+          <p class="score" id="score"></p>
+          <p class="explanation">Before allowing access, verify the site, consider whether the permission is necessary, and choose the narrowest option available. You can review or revoke permissions in your browser settings.</p>
+          <button class="action secondary" id="restart" type="button">Try again</button>
+        </div>
+      </section>
+      <p class="privacy-note"><strong>Private by design:</strong> answers stay in this page only. Nothing is saved or sent, and no camera, microphone, location, or other browser permission is used.</p>
+    </main>
+    <footer><a href="/">Home</a><a href="/privacy-awareness.html">Privacy awareness guide</a></footer>
+  </div>
+  <script>
+    const questions = [
+      {
+        title: "A recipe page asks for your precise location to show recipes.",
+        scenario: "You did not ask for nearby services, and the page works without location access.",
+        options: [
+          { label: "Deny the request and continue without location.", correct: true },
+          { label: "Allow it because the page asked.", correct: false }
+        ],
+        explanation: "Correct: location is not needed for this task. Deny unexpected or unnecessary requests."
+      },
+      {
+        title: "You joined a video call on a service you trust, and it asks for camera access.",
+        scenario: "You opened the service yourself, checked the address, and expect video to be part of the call.",
+        options: [
+          { label: "Allow camera access for the call, using the narrowest available option.", correct: true },
+          { label: "Allow access for every site from now on.", correct: false }
+        ],
+        explanation: "Correct: the request matches your action. Prefer temporary or per-site access rather than a broad, permanent setting."
+      },
+      {
+        title: "An unexpected message links to a document page that asks for your camera.",
+        scenario: "You were not expecting the link, and camera access is not needed to read a document.",
+        options: [
+          { label: "Deny access and verify the document through a trusted channel.", correct: true },
+          { label: "Allow access so the document can load.", correct: false }
+        ],
+        explanation: "Correct: unexpected links and unrelated permission prompts are warning signs. Verify with the sender using a trusted route."
+      },
+      {
+        title: "A site you used before still has permission it no longer needs.",
+        scenario: "You want to reduce what that site can access in the future.",
+        options: [
+          { label: "Review the site's permissions and revoke what is unnecessary.", correct: true },
+          { label: "Leave every permission enabled indefinitely.", correct: false }
+        ],
+        explanation: "Correct: periodically review site permissions and remove access you no longer need."
+      }
+    ];
+
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+    const title = document.getElementById("question-title");
+    const scenario = document.getElementById("scenario");
+    const choices = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+    const stepLabel = document.getElementById("step-label");
+    const progress = document.getElementById("progress-bar");
+    const progressTrack = progress.parentElement;
+    const nextButton = document.getElementById("next");
+    let questionIndex = 0;
+    let score = 0;
+
+    function renderQuestion() {
+      const question = questions[questionIndex];
+      stepLabel.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+      progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      progress.style.width = `${(questionIndex / questions.length) * 100}%`;
+      title.textContent = question.title;
+      scenario.textContent = question.scenario;
+      feedback.textContent = "";
+      nextButton.hidden = true;
+      choices.replaceChildren();
+      question.options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.textContent = option.label;
+        button.addEventListener("click", () => answer(button, option, question));
+        choices.append(button);
+      });
+    }
+
+    function answer(selectedButton, option, question) {
+      if (choices.querySelector("button:disabled")) return;
+      choices.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      selectedButton.classList.add(option.correct ? "correct" : "incorrect");
+      if (option.correct) score += 1;
+      feedback.textContent = question.explanation;
+      nextButton.textContent = questionIndex === questions.length - 1 ? "See results" : "Next question";
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+
+    nextButton.addEventListener("click", () => {
+      questionIndex += 1;
+      if (questionIndex < questions.length) {
+        renderQuestion();
+        title.focus();
+        return;
+      }
+      quiz.hidden = true;
+      result.hidden = false;
+      progressTrack.setAttribute("aria-valuenow", String(questions.length));
+      progress.style.width = "100%";
+      document.getElementById("score").textContent = `${score} / ${questions.length}`;
+      document.getElementById("restart").focus();
+    });
+
+    document.getElementById("restart").addEventListener("click", () => {
+      questionIndex = 0;
+      score = 0;
+      result.hidden = true;
+      quiz.hidden = false;
+      renderQuestion();
+      title.focus();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
